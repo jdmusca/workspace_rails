@@ -1,0 +1,84 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+input, textarea {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.btn {
+  background-color: #4a90e2;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background-color: #357ab8;
+}
+
+h2 {
+  text-align: center;
+  font-family: Arial;
+}
+
+.notice {
+  color: green;
+  text-align: center;
+}
+
+.alert {
+  color: red;
+  text-align: center;
+}
+.home-container {
+  padding: 20px;
+}
+
+.auth-buttons {
+  margin: 20px 0;
+}
+
+.btn {
+  padding: 10px 15px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: white;
+  margin-right: 10px;
+}
+
+.primary-btn {
+  background-color: #2563eb;
+}
+
+.secondary-btn {
+  background-color: #475569;
+}
+
+.post-card {
+  background: #f1f5f9;
+  padding: 15px;
+  margin: 15px 0;
+  border-radius: 10px;
+}
+
+.post-card h3 a {
+  text-decoration: none;
+  color: #0f172a;
+}
+
+.post-card h3 a:hover {
+  text-decoration: underline;
+}

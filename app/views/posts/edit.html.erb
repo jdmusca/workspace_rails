@@ -1,0 +1,33 @@
+<h1>Modifier l'article</h1>
+<%= form_with(model: @post) do |form| %>
+  <p>
+    <%= form.label :title %><br>
+    <%= form.text_field :title %>
+  </p>
+
+  <p>
+    <%= form.label :content %><br>
+    <%= form.text_area :content %>
+  </p>
+  <%= form.submit "Mettre à jour" %>
+<% end %>
+<div class="container">
+  <h1>Modifier le post</h1>
+
+  <%= form_with(model: @post, local: true) do |form| %>
+    <div class="field">
+      <%= form.label :title %>
+      <%= form.text_field :title %>
+    </div>
+
+    <div class="field">
+      <%= form.label :content %>
+      <%= form.text_area :content %>
+    </div>
+
+    <div class="actions">
+      <%= form.submit "Enregistrer", class: "btn btn-primary" %>
+      <%= link_to "Annuler", post_path(@post), class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>

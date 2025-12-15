@@ -1,0 +1,2 @@
+class Sophiane < ApplicationRecord
+end

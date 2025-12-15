@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Blog App</title>
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+
+    <!-- Icônes Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+    :root {
+      /* Thème clair */
+      --bg: #f5f7fb;
+      --text: #1f2937;
+      --sidebar-bg: #1f2937;
+      --menu-bg: rgba(255,255,255,0.08);
+      --menu-hover: rgba(255,255,255,0.18);
+      --white: #ffffff;
+    }
+
+    body.dark {
+      /* Thème sombre */
+      --bg: #0f172a;
+      --text: #e2e8f0;
+      --sidebar-bg: #0b1120;
+      --menu-bg: rgba(255,255,255,0.05);
+      --menu-hover: rgba(255,255,255,0.15);
+      --white: #cbd5e1;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* --- SIDEBAR --- */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar-bg);
+      color: var(--white);
+      height: 100vh;
+      padding: 1.5rem 1rem;
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      box-shadow: 3px 0 12px rgba(0,0,0,0.25);
+      transition: background 0.3s;
+    }
+
+    .sidebar-header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    /* --- MENU ITEM ANIMÉ --- */
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.8rem 1rem;
+      background: var(--menu-bg);
+      border-radius: 12px;
+      color: var(--white);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .menu-item:hover {
+      background: var(--menu-hover);
+      transform: translateX(6px) scale(1.03);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .menu-item svg {
+      width: 20px;
+      height: 20px;
+      transition: 0.25s ease;
+    }
+
+    /* --- SWITCH MODE --- */
+    .theme-switcher {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--menu-bg);
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .toggle-btn:hover {
+      background: var(--menu-hover);
+      transform: translateX(6px);
+    }
+
+    /* --- MAIN --- */
+    main {
+      margin-left: 260px;
+      padding: 2rem;
+      width: 100%;
+      transition: color 0.3s;
+    }
+
+    </style>
+  </head>
+
+  <body>
+    <!-- SIDEBAR -->
+    <nav class="sidebar">    <div class="sidebar-header">
+      <h2>Blog App</h2>
+    </div>
+
+    <% if user_signed_in? %>
+
+     <div class="menu-item" style="display:flex; align-items:center; gap:10px;">
+  <% if current_user.avatar.attached? && current_user.avatar.content_type.start_with?('image/') %>
+    <div style="width: 32px; height: 32px; border-radius: 50%; overflow: hidden;">
+      <%= image_tag current_user.avatar, style: "width: 100%; height: 100%; object-fit: cover;" %>
+    </div>
+  <% else %>
+    <i data-lucide="user"></i>
+  <% end %>
+  <span><%= current_user.email %></span>
+</div>
+
+      
+      <%= link_to profile_path, class: "menu-item" do %>
+        <i data-lucide="user-check"></i>
+        <span>Mon Profil</span>
+      <% end %>
+        <%= link_to posts_path, class: "menu-item" do %>
+          <i data-lucide="scroll-text"></i>
+          <span>Voir les posts</span>
+        <% end %>
+        <%= button_to destroy_user_session_path, method: :delete, class: "menu-item", form: { style: "margin:0;padding:0;" } do %>
+          <i data-lucide="log-out"></i>
+          <span>Déconnexion</span>
+        <% end %>
+      <% else %>
+        <%= link_to new_user_session_path, class: "menu-item" do %>
+          <i data-lucide="log-in"></i>
+          <span>Se connecter</span>
+        <% end %>
+        <%= link_to new_user_registration_path, class: "menu-item" do %>
+          <i data-lucide="user-plus"></i>
+          <span>Inscription</span>
+        <% end %>
+        <%= link_to posts_path, class: "menu-item" do %>
+          <i data-lucide="scroll-text"></i>
+          <span>Voir les posts</span>
+        <% end %>
+      <% end %>      <!-- SWITCH DARK / LIGHT -->
+      <div class="theme-switcher">
+        <div class="toggle-btn" id="themeToggle">
+          <i data-lucide="sun" id="sunIcon"></i>
+          <i data-lucide="moon" id="moonIcon" style="display:none;"></i>
+          <span id="modeLabel">Mode clair</span>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <%= yield %>
+    </main>
+
+    <script>
+      lucide.createIcons();
+
+      const body = document.body;
+      const toggle = document.getElementById("themeToggle");
+      const modeLabel = document.getElementById("modeLabel");
+      const sunIcon = document.getElementById("sunIcon");
+      const moonIcon = document.getElementById("moonIcon");
+
+      // Charger le mode sauvegardé
+      if (localStorage.getItem("theme") === "dark") {
+        body.classList.add("dark");
+        sunIcon.style.display = "none";
+        moonIcon.style.display = "block";
+        modeLabel.textContent = "Mode sombre";
+      }
+
+      // Toggle dark/light
+      toggle.addEventListener("click", () => {
+        body.classList.toggle("dark");
+
+        if (body.classList.contains("dark")) {
+          sunIcon.style.display = "none";
+          moonIcon.style.display = "block";
+          modeLabel.textContent = "Mode sombre";
+          localStorage.setItem("theme", "dark");
+        } else {
+          sunIcon.style.display = "block";
+          moonIcon.style.display = "none";
+          modeLabel.textContent = "Mode clair";
+          localStorage.setItem("theme", "light");
+        }
+      });
+    </script>
+  </body>
+</html>

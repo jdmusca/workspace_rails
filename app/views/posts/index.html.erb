@@ -1,0 +1,13 @@
+<div class="container">
+  <h1>Liste des posts</h1>
+
+  <% @posts.each do |post| %>
+    <div class="post">
+      <h2><%= link_to post.title, post_path(post) %></h2>
+      <p class="post-meta">Publié par <%= post.user.email if post.user %></p>
+      <p><%= truncate(post.content, length: 150) %></p>
+    </div>
+  <% end %>
+
+  <%= link_to "Créer un nouveau post", new_post_path, class: "btn btn-primary" %>
+</div>

@@ -1,0 +1,71 @@
+<% if user_signed_in? && @post.user == current_user %>
+  <%= link_to "Modifier", edit_post_path(@post) %> |
+  <%= link_to "Supprimer", post_path(@post), method: :delete, data: { confirm: "Supprimer ?" } %>
+<% end %>
+
+<article>
+  <h2><%= @post.title %></h2>
+  <p><%= simple_format(@post.content) %></p>
+
+  <p style="margin-top:1rem;">
+    <%= link_to "Modifier", edit_post_path(@post) %> |
+    <%= link_to "Retour à la liste", posts_path %> |
+    <%= link_to "Supprimer", post_path(@post), method: :delete, data: { confirm: "Supprimer cet article ?" } %>
+  </p>
+</article>
+
+<section style="margin-top:2rem;">
+  <h3>Laisser un commentaire</h3>
+
+  <% if @comment&.errors&.any? %>
+    <div style="color: red;">
+      <ul>
+        <% @comment.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with(model: [@post, @post.comments.build]) do |form| %>
+    <p>
+      <%= form.label :message, "Message" %><br>
+      <%= form.text_area :message %>
+    </p>
+
+    <p><%= form.submit "Publier" %></p>
+  <% end %>
+</section>
+
+<section style="margin-top:2rem;">
+  <h3>Commentaires</h3>
+
+  <% if @post.comments.any? %>
+    <ul>
+      <% @post.comments.order(created_at: :asc).each do |comment| %>
+        <li style="padding:0.7rem 0; border-bottom:1px dashed #eee;">
+
+          <p>
+            <strong><%= comment.message %></strong><br>
+            <small style="color:#999;">
+              — <%= comment.created_at.strftime("%d %b %Y %H:%M") %>
+            </small>
+          </p>
+
+          <!-- BOUTON LIKE -->
+          <% if user_signed_in? %>
+            <%= button_to "👍 Like (#{comment.likes_count})",
+                  like_comment_path(comment),
+                  method: :post,
+                  style: "background:#f1f1f1; border:none; padding:5px 10px; cursor:pointer;" %>
+          <% else %>
+            <small>Connectez-vous pour liker</small>
+          <% end %>
+
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>Aucun commentaire.</p>
+  <% end %>
+</section>
